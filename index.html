@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17365d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="90-Day Challenge">
+<link rel="manifest" href="manifest.webmanifest">
+<title>90-Day Challenge</title>
+<style>
+:root{--navy:#17365d;--blue:#3869ad;--bg:#f3f6fb;--line:#dce4ef;--green:#e2f4e6;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182538;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:22px 16px 18px;text-align:center}
+h1{font-size:1.45rem;margin:0 0 5px}header p{margin:0;font-size:.9rem;opacity:.9}
+main{max-width:760px;margin:auto;padding:14px 12px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin:0 0 13px;box-shadow:0 3px 12px #17365d0b}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 13px;font-weight:650;font-size:.9rem}
+button.light{background:#eaf0f8;color:var(--navy)}button.red{background:#a33;color:#fff}
+button:disabled{opacity:.35}
+input,textarea{font:inherit}input[type=date],input[type=number]{border:1px solid #c7d2e1;border-radius:8px;padding:9px;max-width:100%}
+label.field{font-size:.86rem;font-weight:650;display:block;margin:8px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#f1f5fb;border-radius:10px;text-align:center;padding:10px 5px}
+.stat strong{display:block;font-size:1.25rem;color:var(--navy)}.stat span{font-size:.73rem;color:var(--muted)}
+.bar{height:9px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:12px}.bar div{height:100%;background:#3b9b62;width:0}
+h2{font-size:1.15rem;margin:0}.muted{color:var(--muted);font-size:.84rem}
+.targets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.target{border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;gap:9px;align-items:flex-start;min-height:62px}
+.target.checked{background:var(--green);border-color:#a9d9b3}
+.target input{width:20px;height:20px;margin:1px 0 0;accent-color:#24834a;flex-shrink:0}
+.target b{display:block;font-size:.9rem}.target small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+textarea{width:100%;min-height:70px;border:1px solid #c7d2e1;border-radius:9px;padding:10px;margin-top:6px}
+.measure{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.measure input{width:100%}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.week div{background:#f1f5fb;border-radius:7px;text-align:center;padding:8px 2px;font-size:.75rem}
+.week b{display:block;font-size:.95rem}.week .perfect{background:#dff2e3}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:520px){.targets{grid-template-columns:1fr}.stats{gap:6px}.stat strong{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<header><h1>90-Day Consistency Challenge</h1><p>Track your habits. Build consistency. Keep your progress.</p></header>
+<main>
+<section class="card">
+ <div class="row"><div><b>Challenge start date</b><div class="muted">Choose the first day of your 90 days.</div></div><input id="start" type="date"></div>
+ <div class="stats">
+  <div class="stat"><strong id="doneDays">0/90</strong><span>Perfect days</span></div>
+  <div class="stat"><strong id="overall">0%</strong><span>Overall targets done</span></div>
+  <div class="stat"><strong id="streak">0</strong><span>Current streak*</span></div>
+ </div>
+ <div class="bar"><div id="bar"></div></div>
+ <p class="muted">*Streak counts consecutive days with at least one target completed.</p>
+</section>
+
+<section class="card">
+ <div class="row">
+  <div><h2 id="dayTitle">Day 1</h2><div class="muted" id="dateLabel"></div></div>
+  <div class="actions"><button class="light" id="prev">← Back</button><button id="next">Next →</button></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><strong id="score">0/13</strong><span>Today's score</span></div>
+  <div class="stat"><strong id="percent">0%</strong><span>Completed</span></div>
+  <div class="stat"><strong id="left">13</strong><span>Remaining</span></div>
+ </div>
+ <div class="targets" id="targets"></div>
+ <hr>
+ <h2>Body measurements</h2>
+ <div class="measure">
+  <div><label class="field" for="weight">Weight (kg)</label><input id="weight" type="number" step="0.1" placeholder="e.g. 76.0"></div>
+  <div><label class="field" for="waist">Waist (inches)</label><input id="waist" type="number" step="0.1" placeholder="e.g. 36"></div>
+ </div>
+ <label class="field" for="notes">Daily notes</label><textarea id="notes" placeholder="Workout, study progress, meals, wins or challenges..."></textarea>
+ <p class="muted" id="saved">Changes save automatically on this device.</p>
+</section>
+
+<section class="card">
+ <h2>Weekly progress</h2><div class="muted">Completed targets in each 7-day block.</div>
+ <div id="weeks"></div>
+</section>
+
+<section class="card">
+ <h2>Backup & settings</h2>
+ <p class="muted">Export a backup regularly. If you change phones or clear Safari website data, import your backup to restore your progress.</p>
+ <div class="actions">
+  <button id="export">Export backup</button>
+  <button class="light" id="importBtn">Import backup</button>
+  <input id="importFile" type="file" accept="application/json" hidden>
+  <button class="red" id="reset">Reset all data</button>
+ </div>
+</section>
+</main>
+<script>
+const HABITS=[
+ ["Calories","Aim for your agreed daily calorie target"],
+ ["Protein","Aim for about 150 g"],
+ ["Water","Aim for 2.5–3 litres"],
+ ["Workout / steps","Follow your training or recovery-day plan"],
+ ["Study","3–4 focused hours, adjusted for class days"],
+ ["ICT","Aim for 1 hour of practice"],
+ ["Python","30 minutes of coding practice"],
+ ["Kion","Care, suitable exercise and training"],
+ ["Personal development","Reading, planning or organising"],
+ ["Family business","Do the planned task when scheduled"],
+ ["Creatine","5 g, if this is part of your current plan"],
+ ["Sleep","Aim for 7.5–9 hours; tick next morning"],
+ ["Mobility / posture","Gentle mobility or posture work, as appropriate"]
+];
+const STORE="90day_pwa_data_v1";
+let data={};try{data=JSON.parse(localStorage.getItem(STORE)||"{}")}catch(e){data={}}
+let day=1;
+const $=id=>document.getElementById(id);
+const todayISO=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+function save(){localStorage.setItem(STORE,JSON.stringify(data));$("saved").textContent="✓ Saved automatically on this device."}
+function startDate(){return data.start||todayISO()}
+function dateAt(n){let [y,m,d]=startDate().split("-").map(Number);let x=new Date(y,m-1,d);x.setDate(x.getDate()+n-1);return x}
+function key(n){return "day_"+n}
+function record(n){return data[key(n)]||{checks:[],weight:"",waist:"",notes:""}}
+function dayCount(n){return record(n).checks.length}
+function render(){
+ $("start").value=startDate();
+ const r=record(day),dt=dateAt(day);
+ $("dayTitle").textContent="Day "+day;
+ $("dateLabel").textContent=dt.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ $("score").textContent=r.checks.length+"/"+HABITS.length;
+ $("percent").textContent=Math.round(r.checks.length/HABITS.length*100)+"%";
+ $("left").textContent=HABITS.length-r.checks.length;
+ $("prev").disabled=day===1;$("next").disabled=day===90;
+ const box=$("targets");box.innerHTML="";
+ HABITS.forEach((h,i)=>{
+  const lab=document.createElement("label");lab.className="target"+(r.checks.includes(i)?" checked":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=r.checks.includes(i);
+  cb.addEventListener("change",()=>{let q=record(day);q.checks=cb.checked?[...new Set([...q.checks,i])]:q.checks.filter(v=>v!==i);data[key(day)]=q;save();render()});
+  const txt=document.createElement("span"),b=document.createElement("b"),s=document.createElement("small");
+  b.textContent=h[0];s.textContent=h[1];txt.append(b,s);lab.append(cb,txt);box.append(lab);
+ });
+ $("weight").value=r.weight||"";$("waist").value=r.waist||"";$("notes").value=r.notes||"";
+ updateSummary();
+}
+function updateSummary(){
+ let points=0,perfect=0;
+ for(let n=1;n<=90;n++){let c=dayCount(n);points+=c;if(c===HABITS.length)perfect++}
+ $("doneDays").textContent=perfect+"/90";
+ $("overall").textContent=Math.round(points/(90*HABITS.length)*100)+"%";
+ $("bar").style.width=(points/(90*HABITS.length)*100)+"%";
+ let streak=0;for(let n=90;n>=1;n--){if(dayCount(n)>0)streak++;else if(streak)break}
+ $("streak").textContent=streak;
+ let weeks=$("weeks");weeks.innerHTML="";
+ for(let w=0;w<13;w++){
+  let a=w*7+1,b=Math.min(90,w*7+7),sum=0;
+  for(let n=a;n<=b;n++)sum+=dayCount(n);
+  let el=document.createElement("div");el.style.margin="10px 0";
+  let title=document.createElement("div");title.className="row muted";title.innerHTML=`<b>Week ${w+1}</b><span>${sum}/${(b-a+1)*HABITS.length} targets</span>`;
+  let grid=document.createElement("div");grid.className="week";
+  for(let n=a;n<=b;n++){let c=document.createElement("div");if(dayCount(n)===HABITS.length)c.className="perfect";c.innerHTML=`Day<b>${n}</b>${dayCount(n)}/${HABITS.length}`;grid.append(c)}
+  el.append(title,grid);weeks.append(el);
+ }
+}
+["weight","waist","notes"].forEach(id=>$(id).addEventListener("input",()=>{let r=record(day);r[id]=$(id).value;data[key(day)]=r;save();updateSummary()}));
+$("start").addEventListener("change",()=>{data.start=$("start").value||todayISO();save();render()});
+$("prev").onclick=()=>{day=Math.max(1,day-1);render()};
+$("next").onclick=()=>{day=Math.min(90,day+1);render()};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="90-day-challenge-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!obj||typeof obj!=="object")throw Error();data=obj;save();day=1;render();alert("Backup restored.")}catch(err){alert("That backup file could not be read.")}e.target.value=""};
+$("reset").onclick=()=>{if(confirm("Delete all 90-day progress and notes from this device? Export a backup first if you want to keep them.")){data={start:startDate()};save();day=1;render()}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body></html>
